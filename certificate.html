@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>證書</title>
+<style>
+body {
+  font-family: 'Georgia', serif;
+  background: #f0f0f5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+
+#certificate-container {
+  width: 800px;
+  padding: 50px 60px;
+  background: linear-gradient(to bottom, #fff8e7, #fff3dc);
+  border: 10px solid #d4af37; /* 金色邊框 */
+  border-radius: 20px;
+  box-shadow: 0 0 30px rgba(0,0,0,0.3);
+  position: relative;
+  text-align: center;
+}
+
+#certificate-container h1 {
+  font-size: 36px;
+  color: #b8860b;
+  margin-bottom: 20px;
+  letter-spacing: 2px;
+  font-weight: bold;
+  border-bottom: 2px solid #d4af37;
+  display: inline-block;
+  padding-bottom: 5px;
+}
+
+#certificate-container h2 {
+  font-size: 28px;
+  color: #4b0082;
+  margin: 30px 0 20px 0;
+  font-weight: bold;
+}
+
+#certificate-container p {
+  font-size: 20px;
+  color: #333;
+}
+
+#name-display {
+  font-size: 32px;
+  font-weight: bold;
+  margin: 20px 0;
+  color: #2f4f4f;
+  border-bottom: 2px solid #b8860b;
+  display: inline-block;
+  padding: 5px 20px;
+}
+
+input[type="text"] {
+  font-size: 20px;
+  padding: 10px;
+  width: 60%;
+  margin-top: 15px;
+  border-radius: 8px;
+  border: 2px solid #d4af37;
+}
+
+button {
+  font-size: 20px;
+  padding: 10px 25px;
+  margin: 15px 10px;
+  cursor: pointer;
+  background: #b8860b;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  transition: background 0.3s;
+}
+
+button:hover {
+  background: #d4af37;
+}
+
+@media print {
+  input, button {
+    display: none;
+  }
+  body {
+    background: #fff;
+  }
+  #certificate-container {
+    box-shadow: none;
+    border: 5px solid #d4af37;
+  }
+}
+
+/* 裝飾小花 */
+.decor {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  background: url('https://cdn-icons-png.flaticon.com/512/616/616408.png') no-repeat center;
+  background-size: contain;
+}
+
+#decor1 { top: -25px; left: -25px; }
+#decor2 { top: -25px; right: -25px; }
+#decor3 { bottom: -25px; left: -25px; }
+#decor4 { bottom: -25px; right: -25px; }
+</style>
+</head>
+<body>
+
+<div id="certificate-container">
+  <!-- 裝飾花 -->
+  <div class="decor" id="decor1"></div>
+  <div class="decor" id="decor2"></div>
+  <div class="decor" id="decor3"></div>
+  <div class="decor" id="decor4"></div>
+
+  <h1>證書</h1>
+  <p>頒發給</p>
+  <h2 id="name-display">[請輸入姓名]</h2>
+  <p>以表彰完成「SDGs 性別平權」學習遊戲，展現優異表現</p>
+  <input type="text" id="name-input" placeholder="輸入你的姓名"><br>
+  <button onclick="updateName()">確定姓名</button>
+  <button onclick="downloadCertificate()">下載證書</button>
+</div>
+
+<script>
+const nameInput = document.getElementById('name-input');
+const nameDisplay = document.getElementById('name-display');
+
+function updateName(){
+  const name = nameInput.value.trim();
+  if(name===""){ alert("請輸入姓名！"); return; }
+  nameDisplay.textContent = name;
+}
+
+function downloadCertificate(){
+  const name = nameInput.value.trim();
+  if(name===""){ alert("請先輸入姓名！"); return; }
+  nameDisplay.textContent = name;
+  window.print();
+}
+
+// 讀取 URL 參數自動顯示姓名
+function getQueryParam(param){
+  const params = new URLSearchParams(window.location.search);
+  return params.get(param) || "";
+}
+
+window.onload = function(){
+  const nameFromURL = getQueryParam('name');
+  if(nameFromURL){
+    const decoded = decodeURIComponent(nameFromURL);
+    nameDisplay.textContent = decoded;
+    nameInput.value = decoded;
+  }
+};
+</script>
+
+</body>
+</html>

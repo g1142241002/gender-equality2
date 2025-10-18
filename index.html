@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>SDGs性別平權</title>
+  <!-- 引入 Font Awesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom, #87CEEB, #FFD700);
+      position: relative;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #header {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 24px;
+      font-weight: bold;
+      color: #fff;
+      text-shadow: 1px 1px 2px #000;
+    }
+    #score {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 20px;
+      color: #fff;
+      text-shadow: 1px 1px 2px #000;
+    }
+    .hut {
+      position: absolute;
+      font-size: 50px;
+      cursor: pointer;
+      transition: opacity 0.5s;
+    }
+    #message {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0,0,0,0.7);
+      color: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      display: none;
+      text-align: center;
+    }
+    #message button {
+      margin-top: 10px;
+      padding: 8px 16px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div id="header">SDGs性別平權</div>
+<div id="score">答對題數: 0</div>
+
+<div id="message">
+  <div id="message-text"></div>
+  <button id="action-btn" onclick="handleAction()"></button>
+</div>
+
+<script>
+  // 題目設定
+  const questions = [
+    {q: "性別平等是什麼意思？", options: ["男女性別相同","女性優於男性","男女機會平等"], answer: 2},
+    {q: "在工作場所，性別平等意味著？", options: ["只給男性加薪","男女享有同等機會","只給女性升遷"], answer: 1},
+    {q: "哪種行為有助於性別平等？", options: ["歧視女性","公平對待每個人","忽視女性意見"], answer: 1},
+    {q: "教育方面的性別平等是指？", options: ["只教育男孩","男女都有平等教育機會","只教育女孩"], answer: 1},
+    {q: "家庭中性別平等指？", options: ["家務只做女性","家務男女平分","家務只做男性"], answer: 1},
+    {q: "性別刻板印象可能造成？", options: ["限制個人選擇","促進平等","沒有影響"], answer: 0},
+    {q: "支持性別平等的行動包括？", options: ["尊重差異","忽視差異","限制女性權利"], answer: 0},
+    {q: "平等薪資指？", options: ["同工同酬","男性薪水高於女性","女性薪水高於男性"], answer: 0},
+    {q: "法律保障性別平等是？", options: ["禁止歧視","只保護男性","只保護女性"], answer: 0},
+    {q: "性別平等對社會的好處？", options: ["提升公平與效率","減少效率","增加偏見"], answer: 0},
+  ];
+
+  let score = 0;
+  let answered = Array(questions.length).fill(false);
+  let currentQuestion = null;
+
+  // 建立茅草屋 icon，平均散落
+  const numHuts = questions.length;
+  for (let i = 0; i < numHuts; i++) {
+    const hut = document.createElement('div');
+    hut.className = 'hut';
+    hut.id = 'hut' + i;
+    hut.innerHTML = '<i class="fas fa-home"></i>'; // Font Awesome 房子 icon
+    // 計算平均散落位置
+    const col = i % 5; // 5列
+    const row = Math.floor(i / 5); // 2行
+    const left = 50 + col * (window.innerWidth - 100) / 5;
+    const top = 100 + row * (window.innerHeight - 200) / 2;
+    hut.style.left = left + 'px';
+    hut.style.top = top + 'px';
+    hut.onclick = () => askQuestion(i);
+    document.body.appendChild(hut);
+  }
+
+  function askQuestion(index) {
+    if (answered[index]) return;
+    currentQuestion = index;
+    const q = questions[index];
+    let opts = "";
+    q.options.forEach((opt, i) => {
+      opts += `<button onclick="checkAnswer(${i})">${opt}</button><br>`;
+    });
+    document.getElementById("message-text").innerHTML = `<p>${q.q}</p>${opts}`;
+    document.getElementById("action-btn").style.display = "none";
+    document.getElementById("message").style.display = "block";
+  }
+
+  function checkAnswer(selected) {
+    const q = questions[currentQuestion];
+    const hutId = "hut" + currentQuestion;
+
+    if (selected === q.answer) {
+      score++;
+      // 答對後讓茅草屋消失
+      const hut = document.getElementById(hutId);
+      hut.style.opacity = 0;
+      setTimeout(() => hut.style.display = "none", 500);
+    }
+
+    answered[currentQuestion] = true;
+    document.getElementById("score").innerText = `答對題數: ${score}`;
+    document.getElementById("message-text").innerHTML = selected === q.answer ? "答對了！" : "答錯了！";
+
+    setTimeout(() => {
+      document.getElementById("message").style.display = "none";
+      checkGameOver();
+    }, 800);
+  }
+
+  function checkGameOver() {
+    if (answered.every(a => a)) {
+      const message = document.getElementById("message");
+      const btn = document.getElementById("action-btn");
+      message.style.display = "block";
+      if (score >= 8) {
+        document.getElementById("message-text").innerText = `恭喜！你答對了 ${score} 題！可以前往下一關。`;
+        btn.innerText = "前往下一關";
+        btn.style.display = "inline-block";
+        btn.onclick = () => window.location.href = "level2.html";
+      } else {
+        document.getElementById("message-text").innerText = `你答對 ${score} 題，建議重新挑戰！`;
+        btn.innerText = "重新挑戰";
+        btn.style.display = "inline-block";
+        btn.onclick = () => location.reload();
+      }
+    }
+  }
+
+  function handleAction() {}
+</script>
+
+</body>
+</html>
